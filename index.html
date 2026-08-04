@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>格子地城 — 康軒版國中數學每日十題</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFAF5; --grid:#CBDDE7; --grid-strong:#A8C6D6;
+  --ink:#1F3A93; --ink-soft:#4A5FA8; --pencil:#6B6B63;
+  --marker:#FFE05C; --blood:#E0483C; --leaf:#2E8B57; --cell:26px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:var(--cell) var(--cell);
+  min-height:100vh;padding:14px 14px 40px;line-height:1.6;
+}
+.wrap{max-width:560px;margin:0 auto}
+
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.brand{font-weight:900;font-size:19px;letter-spacing:.08em;line-height:1.2}
+.brand small{display:block;font-weight:500;font-size:11px;letter-spacing:.22em;color:var(--pencil)}
+.daytag{font-family:"Anton",sans-serif;font-size:13px;letter-spacing:.06em;background:var(--marker);padding:3px 9px;transform:rotate(-1.5deg);white-space:nowrap}
+
+.progbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0 12px;border-bottom:1px dashed var(--grid-strong);margin-bottom:14px;font-size:12px}
+.progbar .cur{color:var(--pencil);letter-spacing:.06em}
+.progbar .cur b{display:block;color:var(--ink);font-size:14px;letter-spacing:.02em}
+.progbar button{font-size:11px;padding:6px 12px;letter-spacing:.1em;background:transparent;color:var(--ink)}
+
+.sheet{position:fixed;inset:0;background:rgba(31,58,147,.28);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}
+.sheet.on{display:flex}
+.sheet .panel{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink-soft);max-width:560px;width:100%;max-height:82vh;overflow:auto;padding:16px}
+.sheet h3{margin:0 0 4px;font-size:15px;letter-spacing:.1em}
+.sheet p.sub{margin:0 0 14px;font-size:11px;color:var(--pencil)}
+.bookttl{font-size:11px;letter-spacing:.24em;color:var(--pencil);margin:16px 0 6px;border-bottom:1px solid var(--grid-strong);padding-bottom:4px}
+.chttl{font-size:12px;font-weight:700;margin:10px 0 5px}
+.secbtn{display:block;width:100%;text-align:left;font-size:13px;font-weight:500;padding:9px 12px;margin-bottom:5px;background:#fff;color:var(--ink);border:2px solid var(--grid-strong)}
+.secbtn.on{border-color:var(--ink);background:var(--marker);font-weight:700}
+.secbtn.soon{color:#A9A9A1;border-style:dashed}
+.mixrow{display:flex;align-items:center;gap:9px;font-size:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--grid-strong);color:var(--pencil)}
+.mixrow input{width:17px;height:17px;accent-color:var(--ink)}
+
+.pips{display:flex;gap:5px;margin-bottom:16px}
+.pip{flex:1;height:11px;border:1.5px solid var(--ink);transition:background .25s}
+.pip.hit{background:var(--ink)}
+.pip.miss{background:var(--blood);border-color:var(--blood)}
+.pip.now{background:var(--marker)}
+
+.stage{position:relative;text-align:center;margin-bottom:6px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.foe-name{font-size:12px;letter-spacing:.2em;color:var(--pencil);margin-bottom:6px}
+svg.foe{display:block;margin:0 auto;overflow:visible}
+svg.foe rect{transition:opacity .35s ease,transform .35s cubic-bezier(.4,1.6,.6,1)}
+svg.foe rect.gone{opacity:0;transform:translateY(26px) rotate(12deg)}
+svg.foe.hurt{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hpbar{width:200px;height:9px;border:2px solid var(--ink);margin:12px auto 0}
+.hpbar i{display:block;height:100%;background:var(--blood);transition:width .4s}
+.pop{position:absolute;z-index:5;font-family:"Anton",sans-serif;font-size:40px;pointer-events:none;text-shadow:0 0 6px var(--paper),0 0 12px var(--paper);animation:pop 1s ease-out forwards}
+@keyframes pop{0%{opacity:1;transform:translateY(0) scale(.7)}30%{transform:translateY(-22px) scale(1.15)}100%{opacity:0;transform:translateY(-64px) scale(1)}}
+
+.card{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink-soft);padding:18px 16px;margin:22px 0 16px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;color:var(--pencil);margin-bottom:12px}
+.qmeta b{color:var(--ink);background:var(--marker);padding:1px 7px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.qtext{font-size:15px;font-weight:500;margin-bottom:10px}
+.expr{font-family:"Spline Sans Mono","Noto Sans TC",monospace;font-weight:600;font-size:clamp(19px,5.8vw,26px);line-height:1.95;padding:10px 4px 14px;margin-bottom:14px;text-align:center}
+.expr.long{font-size:clamp(15px,4.2vw,19px)}
+.expr .ln{display:block}
+.expr .hl{display:inline;background:linear-gradient(transparent 60%,var(--marker) 60%,var(--marker) 94%,transparent 94%);padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.keys button{flex:1;min-width:44px;font-family:"Spline Sans Mono",monospace;font-size:16px;font-weight:600;padding:8px 4px;background:var(--paper);color:var(--ink);letter-spacing:0}
+.fmthint{font-size:11px;color:var(--pencil);text-align:center;margin-bottom:9px}
+.row{display:flex;gap:9px}
+input[type=text]{flex:1;min-width:0;font-family:"Spline Sans Mono",monospace;font-size:22px;font-weight:600;text-align:center;padding:11px 8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;outline:none}
+input[type=text]:focus{background:#fff;box-shadow:inset 0 -4px 0 var(--marker)}
+input[type=text]::placeholder{font-size:14px;font-weight:400;color:#B4B4AC;font-family:"Noto Sans TC",sans-serif}
+button{font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;padding:11px 20px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;border-radius:0;transition:transform .08s}
+button:active{transform:translate(2px,2px)}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+.verdict{margin-top:14px;padding:12px;border-left:5px solid;font-size:14px;display:none}
+.verdict.good{display:block;border-color:var(--leaf);background:#EFF8F2}
+.verdict.bad{display:block;border-color:var(--blood);background:#FDF0EF}
+.verdict h4{margin:0 0 5px;font-size:14px;letter-spacing:.06em}
+.verdict code{font-family:"Spline Sans Mono",monospace;font-size:14px;background:rgba(0,0,0,.05);padding:1px 5px}
+
+.player{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:2px solid var(--ink);padding-top:12px}
+.hearts{font-size:20px;letter-spacing:3px;color:var(--blood)}
+.hearts s{color:#D6D6CE;text-decoration:none}
+.lv{font-family:"Anton",sans-serif;font-size:22px}
+.xp{flex:1;height:7px;border:1.5px solid var(--ink);max-width:150px}
+.xp i{display:block;height:100%;background:var(--ink);transition:width .5s}
+
+.result{text-align:center}
+.result .score{font-family:"Anton",sans-serif;font-size:76px;line-height:1}
+.result .score span{font-size:28px;color:var(--pencil)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ink);border:2px solid var(--ink);margin:18px 0}
+.stats div{background:#fff;padding:10px 4px}
+.stats b{display:block;font-family:"Anton",sans-serif;font-size:26px}
+.stats small{font-size:10px;letter-spacing:.14em;color:var(--pencil)}
+
+.parent{margin-top:26px;font-size:13px}
+.parent summary{cursor:pointer;font-size:11px;letter-spacing:.2em;color:var(--pencil);padding:6px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+th,td{border:1px solid var(--grid-strong);padding:5px 7px;text-align:left}
+th{background:#fff;font-weight:700;letter-spacing:.08em}
+td.n{font-family:"Spline Sans Mono",monospace;text-align:right}
+.bar{height:6px;background:var(--grid);display:block}
+.bar i{display:block;height:100%;background:var(--ink)}
+.reset{margin-top:12px;font-size:11px;color:var(--pencil);background:none;border:none;padding:4px 0;text-decoration:underline;cursor:pointer;letter-spacing:.1em}
+.note{font-size:11px;color:var(--pencil);margin-top:10px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">格子地城<small>DAILY 10 · 康軒版國中數學</small></div>
+    <div class="daytag" id="daytag">DAY 1</div>
+  </div>
+
+  <div class="progbar">
+    <div class="cur">目前進度<b id="curSec">—</b></div>
+    <button id="openSheet">切換進度</button>
+  </div>
+
+  <div class="pips" id="pips"></div>
+
+  <div class="stage" id="stage">
+    <div class="foe-name" id="foeName"></div>
+    <div id="foeBox"></div>
+    <div class="hpbar"><i id="foeHp" style="width:100%"></i></div>
+  </div>
+
+  <div class="card" id="card"></div>
+
+  <div class="player">
+    <div class="hearts" id="hearts">&hearts;&hearts;&hearts;</div>
+    <div class="xp"><i id="xpBar" style="width:0%"></i></div>
+    <div class="lv" id="lv">Lv.1</div>
+  </div>
+
+  <details class="parent">
+    <summary>學習紀錄</summary>
+    <div id="parentBody"></div>
+    <button class="reset" id="resetBtn">清除所有紀錄</button>
+  </details>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel">
+  <h3>設定目前進度</h3>
+  <p class="sub">選到哪一節，題目就只出那一節的內容。</p>
+  <div id="sheetBody"></div>
+  <label class="mixrow"><input type="checkbox" id="mixPrev"> 每天混入 3 題先前學過的內容（複習用）</label>
+  <div style="margin-top:14px"><button id="closeSheet" style="width:100%">完成</button></div>
+</div></div>
+
+<script>
+/* ===== 儲存 ===== */
+const KEY='grid-dungeon-v2';
+let mem=null;
+const DEFAULT={level:1,exp:0,days:0,streak:0,last:'',sec:'8a-1-1',mix:false,topics:{},history:[]};
+function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign({},DEFAULT,JSON.parse(r));}catch(e){}return Object.assign({},DEFAULT,mem||{});}
+function save(s){mem=s;try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000);
+
+/* ===== 每日固定亂數 ===== */
+function seedFrom(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+let R=1;
+const srand=s=>{R=s||1;};
+function rnd(){R^=R<<13;R>>>=0;R^=R>>17;R^=R<<5;R>>>=0;return R/4294967296;}
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const nz=(a,b)=>{let v=0;while(v===0)v=ri(a,b);return v;};
+
+/* ===== 課綱結構（康軒版） ===== */
+const CURRICULUM=[
+ {book:'八年級上學期（第3冊）',chapters:[
+   {ch:'第1章 乘法公式與多項式',first:1,secs:[
+     {id:'8a-1-1',name:'1-1 乘法公式'},
+     {id:'8a-1-2',name:'1-2 多項式與其加減運算'},
+     {id:'8a-1-3',name:'1-3 多項式的乘除運算'}]},
+   {ch:'第2章 平方根與畢氏定理',secs:[
+     {id:'8a-2-1',name:'2-1 平方根與近似值',soon:1},
+     {id:'8a-2-2',name:'2-2 根式的運算',soon:1},
+     {id:'8a-2-3',name:'2-3 畢氏定理',soon:1}]},
+   {ch:'第3章 因式分解',secs:[{id:'8a-3-A',name:'因式分解',soon:1}]},
+   {ch:'第4章 一元二次方程式',secs:[{id:'8a-4-A',name:'一元二次方程式',soon:1}]}]},
+ {book:'八年級下學期（第4冊）',chapters:[
+   {ch:'下學期各章',secs:[
+     {id:'8b-1-A',name:'等差數列與級數',soon:1},
+     {id:'8b-2-A',name:'直角坐標與二元一次方程式的圖形',soon:1},
+     {id:'8b-3-A',name:'統計資料處理',soon:1},
+     {id:'8b-4-A',name:'幾何圖形',soon:1}]}]}
+];
+const SEC_ORDER=['8a-1-1','8a-1-2','8a-1-3','8a-2-1','8a-2-2','8a-2-3','8a-3-A','8a-4-A','8b-1-A','8b-2-A','8b-3-A','8b-4-A'];
+function secName(id){
+  if(id==='8a-1-A')return '第1章 全章綜合';
+  for(const b of CURRICULUM)for(const c of b.chapters)for(const s of c.secs)if(s.id===id)return s.name;
+  return id;
+}
+const expand=id=>id==='8a-1-A'?['8a-1-1','8a-1-2','8a-1-3']:[id];
+
+/* ===== 多項式工具：[常數, x, x², x³] ===== */
+const SUP={2:'²',3:'³',4:'⁴'};
+const fmt=n=>n<0?'−'+Math.abs(n):''+n;
+function pstr(c){
+  let out='';
+  for(let i=c.length-1;i>=0;i--){
+    const v=c[i]; if(!v)continue;
+    const a=Math.abs(v);
+    out+= out===''?(v<0?'−':''):(v<0?' − ':' + ');
+    out+= (a===1&&i>0?'':a) + (i===0?'':i===1?'x':'x'+SUP[i]);
+  }
+  return out||'0';
+}
+const padd=(a,b)=>{const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r[i]=(a[i]||0)+(b[i]||0);return r;};
+const psub=(a,b)=>{const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r[i]=(a[i]||0)-(b[i]||0);return r;};
+const pmul=(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y;}));return r;};
+const pval=(c,x)=>c.reduce((s,v,i)=>s+v*Math.pow(x,i),0);
+const trim=c=>{const r=c.slice();while(r.length>1&&r[r.length-1]===0)r.pop();return r;};
+const psame=(a,b)=>{a=trim(a);b=trim(b);return a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-9);};
+
+function parsePoly(str){
+  let s=str.replace(/\s/g,'').replace(/[−–—]/g,'-').replace(/＋/g,'+')
+    .replace(/[×✕＊*·]/g,'').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4')
+    .replace(/Ｘ/g,'x').replace(/X/g,'x');
+  if(!s)return null;
+  if(/[+\-^\/]$/.test(s))return null;      // 以運算符號結尾視為未輸入完
+  s=s.replace(/^\+/,'');
+  const parts=s.match(/[+-]?[^+-]+/g);
+  if(!parts)return null;
+  const c=[];
+  for(const t of parts){
+    let m=t.match(/^([+-]?)(\d*)(?:\/(\d+))?x(?:\^(\d+))?$/);
+    if(m){
+      let co=m[2]===''?1:parseFloat(m[2]);
+      if(m[3])co/=parseFloat(m[3]);
+      if(m[1]==='-')co=-co;
+      const p=m[4]?parseInt(m[4]):1;
+      if(p>8)return null;
+      c[p]=(c[p]||0)+co;continue;
+    }
+    m=t.match(/^([+-]?\d+)(?:\/(\d+))?$/);
+    if(m){let co=parseFloat(m[1]);if(m[2])co/=parseFloat(m[2]);c[0]=(c[0]||0)+co;continue;}
+    return null;
+  }
+  for(let i=0;i<c.length;i++)if(c[i]===undefined)c[i]=0;
+  return c.length?c:null;
+}
+function parseNum(str){
+  const s=str.replace(/\s/g,'').replace(/[−–—]/g,'-');
+  if(/^-?\d+\/\d+$/.test(s)){const p=s.split('/');return parseFloat(p[0])/parseFloat(p[1]);}
+  if(/^-?\d*\.?\d+$/.test(s))return parseFloat(s);
+  return NaN;
+}
+
+/* ===== 題庫：康軒 八上 第1章 ===== */
+const GENS=[
+/* --- 1-1 乘法公式 --- */
+{s:'8a-1-1',f:()=>{const a=ri(1,5),b=ri(1,9),A=pmul([b,a],[b,a]);
+ return{t:'和的平方',type:'poly',q:'用乘法公式展開。',e:`(${a===1?'':a}x + ${b})²`,ans:A,
+ h:`(a+b)² = a² + 2ab + b²　→　${pstr(A)}`};}},
+
+{s:'8a-1-1',f:()=>{const a=ri(1,5),b=ri(1,9),A=pmul([-b,a],[-b,a]);
+ return{t:'差的平方',type:'poly',q:'用乘法公式展開。',e:`(${a===1?'':a}x − ${b})²`,ans:A,
+ h:`(a−b)² = a² − 2ab + b²　→　${pstr(A)}`};}},
+
+{s:'8a-1-1',f:()=>{const a=ri(1,6),b=ri(1,9),A=pmul([b,a],[-b,a]);
+ return{t:'平方差',type:'poly',q:'用乘法公式展開。',e:`(${a===1?'':a}x + ${b})(${a===1?'':a}x − ${b})`,ans:A,
+ h:`(a+b)(a−b) = a² − b²　→　${pstr(A)}`};}},
+
+{s:'8a-1-1',f:()=>{const a=ri(2,9),b=nz(-7,7),c=nz(-9,9),A=pmul([0,a],[c,b]);
+ return{t:'分配律',type:'poly',q:'用分配律展開。',e:`${a}x(${pstr([c,b])})`,ans:A,
+ h:`${a}x 分別乘進括號　→　${pstr(A)}`};}},
+
+{s:'8a-1-1',f:()=>{const a=nz(-9,9),b=nz(-9,9),A=pmul([a,1],[b,1]);
+ return{t:'(x+a)(x+b)',type:'poly',q:'展開並化簡。',
+ e:`(x ${a<0?'−':'+'} ${Math.abs(a)})(x ${b<0?'−':'+'} ${Math.abs(b)})`,ans:A,
+ h:`x² + (a+b)x + ab，其中 a+b = ${fmt(a+b)}、ab = ${fmt(a*b)}　→　${pstr(A)}`};}},
+
+{s:'8a-1-1',f:()=>{const base=pick([20,30,40,50,60,70,80,90,100]),k=nz(-4,4),n=base+k;
+ return{t:'速算：平方公式',type:'num',q:'用乘法公式心算，不要直接乘。',e:`${n}² = ?`,ans:n*n,
+ h:`(${base} ${k<0?'−':'+'} ${Math.abs(k)})² = ${base*base} ${k<0?'−':'+'} ${2*base*Math.abs(k)} + ${k*k} = ${n*n}`};}},
+
+{s:'8a-1-1',f:()=>{const base=pick([30,40,50,60,70,80,100]),k=ri(1,5);
+ return{t:'速算：平方差',type:'num',q:'用乘法公式心算，不要直接乘。',e:`${base-k} × ${base+k} = ?`,ans:base*base-k*k,
+ h:`(${base}−${k})(${base}+${k}) = ${base}² − ${k}² = ${base*base} − ${k*k} = ${base*base-k*k}`};}},
+
+{s:'8a-1-1',f:()=>{const a=ri(2,9),b=ri(2,9),s=a+b,p=a*b;
+ return{t:'公式應用：a²+b²',type:'num',q:'求這兩數的平方和。',e:`a + b = ${s}\na b = ${p}\na² + b² = ?`,ans:s*s-2*p,
+ h:`a²+b² = (a+b)² − 2ab = ${s*s} − ${2*p} = ${s*s-2*p}`};}},
+
+{s:'8a-1-1',f:()=>{const a=ri(2,9),b=ri(2,9),s=a+b,p=a*b;
+ return{t:'公式應用：(a−b)²',type:'num',q:'求這兩數差的平方。',e:`a + b = ${s}\na b = ${p}\n(a − b)² = ?`,ans:s*s-4*p,
+ h:`(a−b)² = (a+b)² − 4ab = ${s*s} − ${4*p} = ${s*s-4*p}`};}},
+
+{s:'8a-1-1',f:()=>{const a=ri(2,7),b=ri(2,9);
+ return{t:'求一次項係數',type:'num',q:'展開後，x 項（一次項）的係數是多少？',e:`(${a}x + ${b})²`,ans:2*a*b,
+ h:`= ${pstr(pmul([b,a],[b,a]))}，一次項係數 ${2*a*b}`};}},
+
+/* --- 1-2 多項式與其加減運算 --- */
+{s:'8a-1-2',f:()=>{const d=ri(2,4),c=[nz(-9,9)];
+ for(let i=1;i<=d;i++)c[i]=i===d?nz(-6,6):ri(-6,6);
+ return{t:'多項式的次數',type:'num',q:'這個多項式的次數是多少？',e:pstr(c),ans:d,
+ h:`最高次項是 ${d} 次，所以次數為 ${d}`};}},
+
+{s:'8a-1-2',f:()=>{const c=[nz(-9,9),nz(-9,9),nz(-6,6),nz(-4,4)],k=ri(0,3);
+ return{t:'求指定項係數',type:'num',
+ q:`求${k===0?'常數項':' x'+(k===1?'':SUP[k])+' 項的係數'}。`,e:pstr(c),ans:c[k],
+ h:`${k===0?'常數項':'x'+(k===1?'':SUP[k])+' 的係數'}是 ${fmt(c[k])}`};}},
+
+{s:'8a-1-2',f:()=>{const A=[nz(-9,9),nz(-8,8),nz(-5,5)],B=[nz(-9,9),nz(-8,8),nz(-5,5)];
+ return{t:'多項式加法',type:'poly',q:'計算兩個多項式的和。',
+ e:`A = ${pstr(A)}\nB = ${pstr(B)}\nA + B = ?`,ans:padd(A,B),
+ h:`同類項相加　→　${pstr(padd(A,B))}`};}},
+
+{s:'8a-1-2',f:()=>{const A=[nz(-9,9),nz(-8,8),nz(-5,5)],B=[nz(-9,9),nz(-8,8),nz(-5,5)];
+ return{t:'多項式減法',type:'poly',q:'計算 A − B。減號後面整個括號都要變號。',
+ e:`A = ${pstr(A)}\nB = ${pstr(B)}\nA − B = ?`,ans:psub(A,B),
+ h:`B 每一項變號後再相加　→　${pstr(psub(A,B))}`};}},
+
+{s:'8a-1-2',f:()=>{const c=[nz(-9,9),nz(-6,6),nz(-4,4)],x=nz(-3,4);
+ return{t:'多項式求值',type:'num',q:`設 f(x) 如下，求 f(${fmt(x)})。`,
+ e:`f(x) = ${pstr(c)}\nf(${fmt(x)}) = ?`,ans:pval(c,x),
+ h:`把 x = ${fmt(x)} 代入逐項計算，得 ${fmt(pval(c,x))}`};}},
+
+{s:'8a-1-2',f:()=>{const c=[nz(-9,9),nz(-8,8),nz(-5,5)];
+ return{t:'各項係數和',type:'num',q:'求所有係數的總和（含常數項）。',e:pstr(c),ans:pval(c,1),
+ h:`係數和就是代 x = 1，得 ${fmt(pval(c,1))}`};}},
+
+{s:'8a-1-2',f:()=>{const a=nz(-6,6),b=nz(-6,6),c=nz(-8,8),d=nz(-8,8);
+ return{t:'合併同類項',type:'poly',q:'合併同類項並化簡。',
+ e:`(${pstr([c,a])}) + (${pstr([d,b])})`,ans:padd([c,a],[d,b]),
+ h:`x 的係數 ${fmt(a)} + ${fmt(b)} = ${fmt(a+b)}；常數 ${fmt(c)} + ${fmt(d)} = ${fmt(c+d)}`};}},
+
+/* --- 1-3 多項式的乘除運算 --- */
+{s:'8a-1-3',f:()=>{const k=nz(-6,6),c=[nz(-9,9),nz(-7,7),nz(-4,4)],A=pmul([0,k],c);
+ return{t:'單項式 × 多項式',type:'poly',q:'展開並化簡。',
+ e:`${k===1?'':k===-1?'−':fmt(k)}x(${pstr(c)})`,ans:A,
+ h:`每一項都乘 ${fmt(k)}x　→　${pstr(A)}`};}},
+
+{s:'8a-1-3',f:()=>{const a=ri(2,6),b=nz(-9,9),c=ri(2,6),d=nz(-9,9),A=pmul([b,a],[d,c]);
+ return{t:'兩個一次式相乘',type:'poly',q:'展開並化簡。',
+ e:`(${a}x ${b<0?'−':'+'} ${Math.abs(b)})(${c}x ${d<0?'−':'+'} ${Math.abs(d)})`,ans:A,
+ h:`用分配律逐項乘開　→　${pstr(A)}`};}},
+
+{s:'8a-1-3',f:()=>{const k=pick([2,3,4,5]),q0=[nz(-7,7),nz(-6,6),nz(-4,4)],A=pmul([0,k],q0);
+ return{t:'多項式 ÷ 單項式',type:'poly',q:'計算商式。',e:`(${pstr(A)}) ÷ ${k}x`,ans:q0,
+ h:`每一項都除以 ${k}x　→　${pstr(q0)}`};}},
+
+{s:'8a-1-3',f:()=>{const r=nz(-5,5),q1=nz(-5,5),q0=nz(-8,8),rem=nz(-9,9);
+ const A=padd(pmul([-r,1],[q0,q1]),[rem]);
+ return{t:'二次式÷一次式（餘式）',type:'num',q:'用長除法計算，填入餘式。',
+ e:`(${pstr(A)}) ÷ (x ${r<0?'+':'−'} ${Math.abs(r)})`,ans:rem,
+ h:`商式 ${pstr([q0,q1])}，餘式 ${fmt(rem)}（驗算：代 x = ${fmt(r)} 得 ${fmt(rem)}）`};}},
+
+{s:'8a-1-3',f:()=>{const r=nz(-5,5),q1=nz(-5,5),q0=nz(-8,8),rem=nz(-9,9);
+ const A=padd(pmul([-r,1],[q0,q1]),[rem]);
+ return{t:'二次式÷一次式（商式）',type:'poly',q:'用長除法計算，填入商式。',
+ e:`(${pstr(A)}) ÷ (x ${r<0?'+':'−'} ${Math.abs(r)})`,ans:[q0,q1],
+ h:`商式 ${pstr([q0,q1])}，餘式 ${fmt(rem)}`};}},
+
+{s:'8a-1-3',f:()=>{const d=[nz(-7,7),ri(2,5)],q0=[nz(-8,8),nz(-5,5)],rem=nz(-9,9);
+ const A=padd(pmul(d,q0),[rem]);
+ return{t:'除法原理',type:'poly',q:'已知除式、商式與餘式，求被除式。',
+ e:`除式 = ${pstr(d)}\n商式 = ${pstr(q0)}\n餘式 = ${fmt(rem)}\n被除式 = ?`,ans:A,
+ h:`被除式 = 除式 × 商式 + 餘式　→　${pstr(A)}`};}},
+];
+
+function buildQuiz(seedStr,secId,mix){
+  srand(seedFrom(seedStr));
+  const want=expand(secId);
+  const pool=GENS.filter(g=>want.indexOf(g.s)>-1);
+  if(!pool.length)return [];
+  const idxNow=SEC_ORDER.indexOf(want[0]);
+  const prev=GENS.filter(g=>SEC_ORDER.indexOf(g.s)>-1&&SEC_ORDER.indexOf(g.s)<idxNow);
+  const nPrev=(mix&&prev.length)?3:0;
+  const out=[],cnt={};
+  const capT=pool.length<=8?3:2;
+  let guard=0;
+  while(out.length<10-nPrev&&guard<800){
+    guard++;
+    const q=pick(pool).f();
+    if((cnt[q.t]||0)>=capT)continue;
+    if(out.some(o=>o.e===q.e))continue;
+    cnt[q.t]=(cnt[q.t]||0)+1;out.push(q);
+  }
+  guard=0;
+  while(out.length<10&&guard<500){
+    guard++;
+    const q=(prev.length?pick(prev):pick(pool)).f();
+    if(out.some(o=>o.e===q.e))continue;
+    q.review=prev.length?1:0;out.push(q);
+  }
+  for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=out[i];out[i]=out[j];out[j]=t;}
+  return out;
+}
+
+/* ===== 怪物 ===== */
+const FOES=[
+ {name:'括號怪',color:'#1F3A93',p:['.###..###.','####..####','##########','##.####.##','##########','.########.','..#.##.#..','.#......#.']},
+ {name:'同類項史萊姆',color:'#2E8B57',p:['....####..','...######.','..###..###','.####..###','##########','##########','.########.','..######..']},
+ {name:'平方差魔',color:'#8E44AD',p:['#........#','##......##','.########.','.##.##.##.','.########.','..######..','.##....##.','#..#..#..#']},
+ {name:'長除法幽靈',color:'#C0392B',p:['..######..','.########.','##.####.##','##########','##########','##########','#.#.##.#.#','..#....#..']},
+];
+let foeCells=[],foeOrder=[];
+function drawFoe(foe){
+  const P=foe.p,S2=26,W=P[0].length*S2,H=P.length*S2;
+  let r='';foeCells=[];
+  for(let y=0;y<P.length;y++)for(let x=0;x<P[y].length;x++)if(P[y][x]==='#'){
+    const id='c'+foeCells.length;foeCells.push(id);
+    r+=`<rect id="${id}" x="${x*S2+1.5}" y="${y*S2+1.5}" width="${S2-3}" height="${S2-3}" fill="${foe.color}"/>`;
+  }
+  foeOrder=foeCells.map((c,i)=>i);
+  for(let i=foeOrder.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=foeOrder[i];foeOrder[i]=foeOrder[j];foeOrder[j]=t;}
+  const nm=document.getElementById('foeName');nm.dataset.k='';nm.style.opacity='1';nm.textContent=foe.name;
+  document.getElementById('foeBox').innerHTML=`<svg class="foe" width="${W}" style="max-width:100%;height:auto" viewBox="0 0 ${W} ${H}">${r}</svg>`;
+}
+function foeDamage(pct){
+  const n=Math.floor(foeCells.length*(1-pct));
+  foeOrder.forEach((id,i)=>{const el=document.getElementById(foeCells[id]);if(el)el.classList.toggle('gone',i<n);});
+  document.getElementById('foeHp').style.width=(pct*100)+'%';
+  const nm=document.getElementById('foeName');
+  if(pct<=0&&!nm.dataset.k){nm.dataset.k='1';nm.textContent='已擊倒';nm.style.opacity='.45';}
+  const svg=document.querySelector('svg.foe');
+  if(svg){svg.classList.remove('hurt');void svg.offsetWidth;svg.classList.add('hurt');}
+}
+function popNum(t,c){
+  const s=document.getElementById('stage'),d=document.createElement('div');
+  d.className='pop';d.textContent=t;d.style.color=c;
+  d.style.left=(30+Math.random()*40)+'%';d.style.top='35%';
+  s.appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+
+/* ===== 遊戲流程 ===== */
+let S=load(),quiz=[],idx=0,correct=0,hearts=3,marks=[],practice=false,answered=false;
+const xpNeed=lv=>60+lv*40;
+
+function startRun(isPractice){
+  practice=isPractice;
+  const seed=(isPractice?today()+'-p'+Date.now():today())+'|'+S.sec+(S.mix?'|m':'');
+  quiz=buildQuiz(seed,S.sec,S.mix);
+  if(quiz.length<10){
+    document.getElementById('card').innerHTML=
+      '<div class="result"><div style="font-size:14px;padding:10px 0">這一節的題庫還在建置中。<br>目前完整支援：<b>八上第1章</b>的 1-1、1-2、1-3。</div>'+
+      '<button class="ghost" id="back">回去選進度</button></div>';
+    document.getElementById('back').onclick=()=>{renderSheet();document.getElementById('sheet').classList.add('on');};
+    return;
+  }
+  idx=0;correct=0;hearts=3;marks=['','','','','','','','','',''];answered=false;
+  srand(seedFrom(seed));
+  drawFoe(FOES[(S.days+(isPractice?1:0))%FOES.length]);
+  foeDamage(1);
+  render();
+}
+const pipsHtml=()=>marks.map((m,i)=>`<div class="pip ${m==='o'?'hit':m==='x'?'miss':i===idx?'now':''}"></div>`).join('');
+const heartsHtml=()=>[0,1,2].map(i=>i<hearts?'&hearts;':'<s>&hearts;</s>').join('');
+
+function render(){
+  document.getElementById('daytag').textContent=practice?'加練模式':'DAY '+(S.days+1);
+  document.getElementById('pips').innerHTML=pipsHtml();
+  document.getElementById('hearts').innerHTML=heartsHtml();
+  const q=quiz[idx],isPoly=q.type==='poly';
+  document.getElementById('card').innerHTML=`
+    <div class="qmeta"><span>第 ${idx+1} / 10 題${q.review?'　·　複習':''}</span><b>${q.t}</b></div>
+    <div class="qtext">${q.q}</div>
+    <div class="expr${q.e.split('\n').some(l=>l.length>18)?' long':''}">${
+      q.e.split('\n').map(l=>`<span class="ln"><span class="hl">${l}</span></span>`).join('')}</div>
+    ${isPoly?`<div class="keys">
+      <button type="button" data-k="x">x</button><button type="button" data-k="x²">x²</button>
+      <button type="button" data-k="x³">x³</button><button type="button" data-k="+">+</button>
+      <button type="button" data-k="−">−</button><button type="button" data-k="BS">⌫</button></div>
+      <div class="fmthint">照式子打就好，例如 4x²+12x+9（次序不拘）</div>`:''}
+    <div class="row">
+      <input type="text" id="ans" autocomplete="off" placeholder="${isPoly?'化簡後的式子':'數字'}">
+      <button id="go">送出</button>
+    </div>
+    <div class="verdict" id="vd"></div>`;
+  const inp=document.getElementById('ans');
+  inp.focus();
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+  document.getElementById('go').onclick=submit;
+  Array.prototype.forEach.call(document.querySelectorAll('.keys button'),b=>{b.onclick=()=>{
+    const k=b.dataset.k;let p=inp.selectionStart;if(p===null||p===undefined)p=inp.value.length;
+    if(k==='BS'){const np=Math.max(0,p-1);inp.value=inp.value.slice(0,np)+inp.value.slice(p);inp.setSelectionRange(np,np);}
+    else{inp.value=inp.value.slice(0,p)+k+inp.value.slice(p);inp.setSelectionRange(p+k.length,p+k.length);}
+    inp.focus();
+  };});
+}
+
+function submit(){
+  if(answered){next();return;}
+  const inp=document.getElementById('ans');
+  const raw=inp.value.trim();
+  if(!raw){inp.focus();return;}
+  const q=quiz[idx];
+  let ok=false,shown='';
+  if(q.type==='poly'){
+    const p=parsePoly(raw);
+    if(p===null){
+      const vd=document.getElementById('vd');
+      vd.className='verdict bad';
+      vd.innerHTML='<h4>這個式子讀不出來</h4>請用像 <code>4x²+12x+9</code> 的寫法（打 4x^2+12x+9 也可以）。';
+      inp.focus();return;
+    }
+    ok=psame(p,q.ans);shown=pstr(trim(q.ans));
+  }else{
+    const v=parseNum(raw);
+    if(isNaN(v)){inp.focus();return;}
+    ok=Math.abs(v-q.ans)<1e-9;shown=fmt(q.ans);
+  }
+  answered=true;
+  inp.disabled=true;
+  Array.prototype.forEach.call(document.querySelectorAll('.keys button'),b=>{b.disabled=true;});
+  document.getElementById('go').textContent=idx===9?'看結果':'下一題';
+  const vd=document.getElementById('vd');
+  if(ok){correct++;marks[idx]='o';popNum('-10','#E0483C');
+    vd.className='verdict good';vd.innerHTML='<h4>命中</h4>'+q.h;}
+  else{marks[idx]='x';hearts=Math.max(0,hearts-1);popNum('MISS','#1F3A93');
+    vd.className='verdict bad';vd.innerHTML=`<h4>沒打中 — 正確答案是 <code>${shown}</code></h4>${q.h}`;}
+  foeDamage(1-correct/10);
+  if(!practice){
+    S.topics[q.t]=S.topics[q.t]||{r:0,w:0};
+    S.topics[q.t][ok?'r':'w']++;save(S);
+  }
+  document.getElementById('pips').innerHTML=pipsHtml();
+  document.getElementById('hearts').innerHTML=heartsHtml();
+  vd.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function next(){answered=false;idx++;if(idx>=10)finish();else render();}
+
+function finish(){
+  let gained=0,lvUp=0;
+  if(!practice){
+    gained=correct*12+(correct===10?40:0)+(hearts===3?20:0);
+    S.exp+=gained;
+    while(S.exp>=xpNeed(S.level)){S.exp-=xpNeed(S.level);S.level++;lvUp++;}
+    S.streak=(S.last&&daysBetween(S.last,today())===1)?S.streak+1:1;
+    S.days++;S.last=today();
+    S.history.unshift({d:today(),c:correct,s:secName(S.sec)});
+    S.history=S.history.slice(0,60);save(S);
+  }
+  document.getElementById('card').innerHTML=`
+    <div class="result">
+      <div class="score">${correct}<span>/10</span></div>
+      <div style="letter-spacing:.2em;font-size:12px;color:var(--pencil);margin-top:4px">
+        ${correct===10?'完美通關':correct>=7?'地城清空':'怪物逃走了'}</div>
+      <div class="stats">
+        <div><b>${practice?'—':'+'+gained}</b><small>EXP</small></div>
+        <div><b>${S.streak}</b><small>連續天數</small></div>
+        <div><b>${S.days}</b><small>累計天數</small></div>
+      </div>
+      ${lvUp?`<div style="background:var(--marker);padding:8px;font-weight:700;letter-spacing:.1em;margin-bottom:14px">升級了！Lv.${S.level}</div>`:''}
+      <button class="ghost" id="again">再練一輪（不計分）</button>
+    </div>`;
+  document.getElementById('again').onclick=()=>startRun(true);
+  syncHud();renderParent();
+}
+
+function doneToday(){
+  const y=S.history[0];
+  document.getElementById('card').innerHTML=`
+    <div class="result">
+      <div style="letter-spacing:.2em;font-size:12px;color:var(--pencil)">今天已經打完了</div>
+      <div class="score">${y?y.c:0}<span>/10</span></div>
+      <div class="stats">
+        <div><b>${S.streak}</b><small>連續天數</small></div>
+        <div><b>${S.days}</b><small>累計天數</small></div>
+        <div><b>${S.level}</b><small>等級</small></div>
+      </div>
+      <div class="note">明天再來一次，連續天數才不會斷。</div>
+      <div style="margin-top:14px"><button class="ghost" id="again">加練一輪（不計分）</button></div>
+    </div>`;
+  document.getElementById('again').onclick=()=>startRun(true);
+}
+
+function startScreen(){
+  document.getElementById('card').innerHTML=`
+    <div class="result">
+      <div style="letter-spacing:.22em;font-size:12px;color:var(--pencil)">今日地城</div>
+      <div class="score">10<span>題</span></div>
+      <div style="font-size:13px;font-weight:700;margin:2px 0 8px">${secName(S.sec)}</div>
+      <div class="note" style="margin-bottom:16px">答對一題打掉怪物 1/10 的血。答錯扣一顆心，會直接告訴你怎麼算。</div>
+      <button id="start">進入地城</button>
+    </div>`;
+  document.getElementById('start').onclick=()=>startRun(false);
+}
+
+/* ===== 進度選單 ===== */
+function renderSheet(){
+  let h='';
+  CURRICULUM.forEach(b=>{
+    h+=`<div class="bookttl">${b.book}</div>`;
+    b.chapters.forEach(c=>{
+      h+=`<div class="chttl">${c.ch}</div>`;
+      c.secs.forEach(s=>{
+        h+=`<button type="button" class="secbtn ${S.sec===s.id?'on':''} ${s.soon?'soon':''}" data-id="${s.id}">${s.name}${s.soon?'　（題庫建置中）':''}</button>`;
+      });
+      if(c.first)h+=`<button type="button" class="secbtn ${S.sec==='8a-1-A'?'on':''}" data-id="8a-1-A">第1章 全章綜合</button>`;
+    });
+  });
+  document.getElementById('sheetBody').innerHTML=h;
+  document.getElementById('mixPrev').checked=!!S.mix;
+  Array.prototype.forEach.call(document.querySelectorAll('.secbtn'),b=>{b.onclick=()=>{
+    S.sec=b.dataset.id;save(S);renderSheet();syncHud();
+    if(S.last!==today())startScreen();
+  };});
+}
+document.getElementById('openSheet').onclick=()=>{renderSheet();document.getElementById('sheet').classList.add('on');};
+document.getElementById('closeSheet').onclick=()=>document.getElementById('sheet').classList.remove('on');
+document.getElementById('sheet').onclick=e=>{if(e.target.id==='sheet')document.getElementById('sheet').classList.remove('on');};
+document.getElementById('mixPrev').onchange=e=>{S.mix=e.target.checked;save(S);};
+
+/* ===== HUD / 紀錄 ===== */
+function syncHud(){
+  document.getElementById('curSec').textContent=secName(S.sec);
+  document.getElementById('lv').textContent='Lv.'+S.level;
+  document.getElementById('xpBar').style.width=Math.min(100,S.exp/xpNeed(S.level)*100)+'%';
+}
+function renderParent(){
+  const t=S.topics,keys=Object.keys(t).sort((a,b)=>t[a].r/(t[a].r+t[a].w)-t[b].r/(t[b].r+t[b].w));
+  let h=keys.length?
+    '<table><tr><th>題型</th><th>作答</th><th style="width:32%">正確率</th></tr>'+
+    keys.map(k=>{const o=t[k],n=o.r+o.w,p=Math.round(o.r/n*100);
+      return `<tr><td>${k}</td><td class="n">${o.r}/${n}</td><td><span class="bar"><i style="width:${p}%"></i></span><small style="font-size:10px;color:var(--pencil)">${p}%</small></td></tr>`;}).join('')+'</table>'
+    :'<p style="color:var(--pencil);font-size:12px">還沒有紀錄。</p>';
+  if(S.history.length)
+    h+='<table style="margin-top:10px"><tr><th>日期</th><th>進度</th><th class="n">分數</th></tr>'+
+      S.history.slice(0,14).map(x=>`<tr><td>${x.d}</td><td style="font-size:11px">${x.s||''}</td><td class="n">${x.c}/10</td></tr>`).join('')+'</table>';
+  document.getElementById('parentBody').innerHTML=h;
+}
+document.getElementById('resetBtn').onclick=()=>{
+  if(confirm('確定要清除所有紀錄？等級、連續天數都會歸零。')){
+    S=Object.assign({},DEFAULT);save(S);
+    try{localStorage.removeItem(KEY);}catch(e){}
+    location.reload();
+  }
+};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&answered){e.preventDefault();next();}});
+
+/* ===== 啟動 ===== */
+(function init(){
+  if(S.last&&daysBetween(S.last,today())>1)S.streak=0;
+  syncHud();renderParent();
+  drawFoe(FOES[S.days%FOES.length]);
+  document.getElementById('daytag').textContent='DAY '+(S.days+(S.last===today()?0:1));
+  document.getElementById('pips').innerHTML='<div class="pip"></div>'.repeat(10);
+  if(S.last===today()){foeDamage(0);doneToday();}else startScreen();
+})();
+</script>
+</body>
+</html>
